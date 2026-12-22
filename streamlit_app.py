@@ -34,8 +34,8 @@ my_dataframe = session.table(
 pd_df = my_dataframe.to_pandas()
 
 # Highlighted testing code from screenshot
-st.dataframe(pd_df)
-st.stop()
+#st.dataframe(pd_df)
+#st.stop()
 
 # Select ingredients
 ingredients_list = st.multiselect(
