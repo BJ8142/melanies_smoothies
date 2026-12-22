@@ -39,11 +39,12 @@ ingredients_list = st.multiselect(
     max_selections=5
 )
 
+# Display nutrition information for selected ingredients
 if ingredients_list:
-    ingredients_string = ""
+    ingredients_string = ''
 
     for fruit_chosen in ingredients_list:
-        ingredients_string += fruit_chosen + " "
+        ingredients_string += fruit_chosen + ' '
 
         smoothiefroot_response = requests.get(
             "https://my.smoothiefroot.com/api/fruit/watermelon",
@@ -52,10 +53,8 @@ if ingredients_list:
 
         smoothiefroot_response.raise_for_status()
 
-        nutrition_data = smoothiefroot_response.json()
-
         sf_df = st.dataframe(
-            data=nutrition_data,
+            data=smoothiefroot_response.json(),
             use_container_width=True
         )
 
