@@ -72,7 +72,7 @@ if st.button("Submit Order"):
         except Exception as e:
             st.error("Unable to submit the order. Check the app logs.")
 # SmoothieFroot API
-st.subheader("🍉 Watermelon Fruit Information")
+st.subheader("🍉 Watermelon Nutrition Information")
 
 try:
     smoothiefroot_response = requests.get(
@@ -82,11 +82,16 @@ try:
 
     smoothiefroot_response.raise_for_status()
 
-    st.write(smoothiefroot_response.json())
+    nutrition_data = smoothiefroot_response.json()
+
+    # Display API data as a dataframe
+    sf_df = st.dataframe(
+        data=nutrition_data,
+        use_container_width=True
+    )
 
 except requests.exceptions.RequestException:
-    st.error("Unable to fetch watermelon information.")
+    st.warning("Watermelon nutrition information is currently unavailable.")
 
-except ValueError:
-    st.error("The API returned an invalid JSON response.")        
-            
+except (ValueError, TypeError):
+    st.warning("Unable to display the nutrition information.")
