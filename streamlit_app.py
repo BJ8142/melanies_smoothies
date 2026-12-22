@@ -7,7 +7,7 @@ from snowflake.snowpark.functions import col
 @st.cache_resource
 def get_session():
     return Session.builder.configs(
-        st.secrets["snowflake"]
+        dict(st.secrets["snowflake"])
     ).create()
 
 session = get_session()
@@ -48,17 +48,37 @@ if ingredients_list:
 
         st.subheader(fruit_chosen + ' Nutrition Information')
 
-        smoothiefroot_response = requests.get(
-            "https://my.smoothiefroot.com/api/fruit/" + fruit_chosen,
-            timeout=10
-        )
+        try:
+            fruit_name = fruit_chosen.lower().strip().replace(" ", "")
 
-        smoothiefroot_response.raise_for_status()
+            smoothiefroot_response = requests.get(
+                "https://my.smoothiefroot.com/api/fruit/" + fruit_name,
+                timeout=10
+            )
 
-        sf_df = st.dataframe(
-            data=smoothiefroot_response.json(),
-            use_container_width=True
-        )
+            smoothiefroot_response.raise_for_status()
+
+            nutrition_data = smoothiefroot_response.json()
+
+            sf_df = st.dataframe(
+                data=nutrition_data,
+                use_container_width=True
+            )
+
+        except requests.exceptions.HTTPError:
+            st.warning(
+                f"Nutrition information is unavailable for {fruit_chosen}."
+            )
+
+        except requests.exceptions.RequestException:
+            st.warning(
+                f"Unable to connect to the nutrition API for {fruit_chosen}."
+            )
+
+        except (ValueError, TypeError):
+            st.warning(
+                f"Invalid nutrition data received for {fruit_chosen}."
+            )
 
 # Submit order
 if st.button("Submit Order"):
@@ -81,7 +101,7 @@ if st.button("Submit Order"):
                 """,
                 params=[
                     ingredients_string,
-                    name_on_order
+                    name_on_order.strip()
                 ]
             ).collect()
 
