@@ -22,20 +22,21 @@ name_on_order = st.text_input("Name On Smoothie:")
 
 st.write("The Name on the smoothie will be:", name_on_order)
 
-# Get fruit options
+# Get fruit options from Snowflake
 my_dataframe = session.table(
     "SMOOTHIES.PUBLIC.FRUIT_OPTIONS"
-).select(col("FRUIT_NAME"))
+).select(
+    col("FRUIT_NAME"),
+    col("SEARCH_ON")
+).sort(col("FRUIT_NAME").asc())
 
-fruit_options = [
-    row["FRUIT_NAME"]
-    for row in my_dataframe.collect()
-]
+# Convert Snowpark DataFrame to Pandas DataFrame
+pd_df = my_dataframe.to_pandas()
 
 # Select ingredients
 ingredients_list = st.multiselect(
     "Choose up to 5 ingredients:",
-    fruit_options,
+    pd_df["FRUIT_NAME"].tolist(),
     max_selections=5
 )
 
@@ -46,13 +47,27 @@ if ingredients_list:
     for fruit_chosen in ingredients_list:
         ingredients_string += fruit_chosen + ' '
 
-        st.subheader(fruit_chosen + ' Nutrition Information')
+        # Get SEARCH_ON value from Pandas DataFrame
+        search_on = pd_df.loc[
+            pd_df["FRUIT_NAME"] == fruit_chosen,
+            "SEARCH_ON"
+        ].iloc[0]
+
+        # Highlighted code from your screenshot
+        st.write(
+            "The search value for",
+            fruit_chosen,
+            "is",
+            search_on,
+            "."
+        )
+
+        # Display fruit nutrition information
+        st.subheader(fruit_chosen + " Nutrition Information")
 
         try:
-            fruit_name = fruit_chosen.lower().strip().replace(" ", "")
-
             smoothiefroot_response = requests.get(
-                "https://my.smoothiefroot.com/api/fruit/" + fruit_name,
+                "https://my.smoothiefroot.com/api/fruit/" + str(search_on),
                 timeout=10
             )
 
