@@ -39,6 +39,26 @@ ingredients_list = st.multiselect(
     max_selections=5
 )
 
+if ingredients_list:
+    ingredients_string = ""
+
+    for fruit_chosen in ingredients_list:
+        ingredients_string += fruit_chosen + " "
+
+        smoothiefroot_response = requests.get(
+            "https://my.smoothiefroot.com/api/fruit/watermelon",
+            timeout=10
+        )
+
+        smoothiefroot_response.raise_for_status()
+
+        nutrition_data = smoothiefroot_response.json()
+
+        sf_df = st.dataframe(
+            data=nutrition_data,
+            use_container_width=True
+        )
+
 # Submit order
 if st.button("Submit Order"):
 
@@ -71,27 +91,3 @@ if st.button("Submit Order"):
 
         except Exception as e:
             st.error("Unable to submit the order. Check the app logs.")
-# SmoothieFroot API
-st.subheader("🍉 Watermelon Nutrition Information")
-
-try:
-    smoothiefroot_response = requests.get(
-        "https://my.smoothiefroot.com/api/fruit/watermelon",
-        timeout=10
-    )
-
-    smoothiefroot_response.raise_for_status()
-
-    nutrition_data = smoothiefroot_response.json()
-
-    # Display API data as a dataframe
-    sf_df = st.dataframe(
-        data=nutrition_data,
-        use_container_width=True
-    )
-
-except requests.exceptions.RequestException:
-    st.warning("Watermelon nutrition information is currently unavailable.")
-
-except (ValueError, TypeError):
-    st.warning("Unable to display the nutrition information.")
