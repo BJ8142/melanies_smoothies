@@ -1,4 +1,5 @@
 import streamlit as st
+import requests
 from snowflake.snowpark import Session
 from snowflake.snowpark.functions import col
 
@@ -70,7 +71,22 @@ if st.button("Submit Order"):
 
         except Exception as e:
             st.error("Unable to submit the order. Check the app logs.")
-import requests  
-smoothiefroot_response = requests.get("[https://my.smoothiefroot.com/api/fruit/watermelon](https://my.smoothiefroot.com/api/fruit/watermelon)")  
-st.text(smoothiefroot_response.json())          
+# SmoothieFroot API
+st.subheader("🍉 Watermelon Fruit Information")
+
+try:
+    smoothiefroot_response = requests.get(
+        "https://my.smoothiefroot.com/api/fruit/watermelon",
+        timeout=10
+    )
+
+    smoothiefroot_response.raise_for_status()
+
+    st.write(smoothiefroot_response.json())
+
+except requests.exceptions.RequestException:
+    st.error("Unable to fetch watermelon information.")
+
+except ValueError:
+    st.error("The API returned an invalid JSON response.")        
             
