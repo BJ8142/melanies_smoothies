@@ -33,9 +33,9 @@ my_dataframe = session.table(
 # Convert Snowpark DataFrame to Pandas DataFrame
 pd_df = my_dataframe.to_pandas()
 
-# Highlighted testing code from screenshot
-#st.dataframe(pd_df)
-#st.stop()
+# Testing code commented out
+# st.dataframe(pd_df)
+# st.stop()
 
 # Select ingredients
 ingredients_list = st.multiselect(
@@ -57,21 +57,16 @@ if ingredients_list:
             "SEARCH_ON"
         ].iloc[0]
 
-        # Display search value
-        st.write(
-            "The search value for",
-            fruit_chosen,
-            "is",
-            search_on,
-            "."
-        )
+        # Search value display commented out
+        # st.write('The search value for ', fruit_chosen, ' is ', search_on, '.')
 
         # Display fruit nutrition information
-        st.subheader(fruit_chosen + " Nutrition Information")
+        st.subheader(fruit_chosen + ' Nutrition Information')
 
         try:
+            # Highlighted API URL from screenshot
             smoothiefroot_response = requests.get(
-                "https://my.smoothiefroot.com/api/fruit/" + str(search_on),
+                f"https://my.smoothiefroot.com/api/fruit/{search_on}",
                 timeout=10
             )
 
