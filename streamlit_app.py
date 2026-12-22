@@ -72,5 +72,5 @@ if st.button("Submit Order"):
             st.error("Unable to submit the order. Check the app logs.")
 import requests  
 smoothiefroot_response = requests.get("[https://my.smoothiefroot.com/api/fruit/watermelon](https://my.smoothiefroot.com/api/fruit/watermelon)")  
-st.text(smoothiefroot_response)          
+st.text(smoothiefroot_response.json())          
             
